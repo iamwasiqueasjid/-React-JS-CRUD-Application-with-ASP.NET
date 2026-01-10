@@ -62,11 +62,26 @@ const CRUD = ()=>{
 
     const handleEdit = (id)=>{
         handleShow();
+        axios.get(`https://localhost:7023/api/Employee/${id}`).then((result)=>{
+        setEditName(result.data.name);
+        setEditAge(result.data.age);
+        SetIsEditActive(result.data.isActive);
+        setEditId(result.data.id);
+      }).catch((error)=>{
+        console.log(error);
+      })
     }
 
      const handleDelete = (id)=>{
         if(window.confirm("Are you sure you want to Delete this employee?")==true){
-            axios.delete(`https://localhost:7023/api/Employee/${id}`);
+            axios.delete(`https://localhost:7023/api/Employee/${id}`).then((result)=>{
+              if(result.status==200){
+                toast.success("Employee has been deleted successfully");
+                getData();
+              }
+            }).catch((error)=>{
+              toast.error(error);
+            })
         }
     }
 
@@ -81,7 +96,8 @@ const CRUD = ()=>{
       getData();
       clear();
       toast.success("Employee has been added successfully");
-
+    }).catch((error)=>{
+      toast.error(error);
     })
     }
 
@@ -111,6 +127,21 @@ const CRUD = ()=>{
     }
 
     const handleUpdate = ()=>{
+      const url = `https://localhost:7023/api/Employee/${editId}`
+      const data = {
+        "id": editId,
+      "name": editName,
+      "age": editAge,
+      "isActive": IsEditActive
+    }
+    axios.put(url,data).then((result)=>{
+      handleClose();
+      getData();
+      clear();
+      toast.success("Employee has been updated successfully");
+    }).catch((error)=>{
+      toast.error(error);
+    })
 
     }
 
